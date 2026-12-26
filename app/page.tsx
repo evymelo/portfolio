@@ -1,17 +1,22 @@
 "use client";
 
-import { useState } from "react";
-import LoadingScreen from "@/components/village/LoadingScreen";
-import Village from "@/components/village/Village";
-import { useTheme } from "@/lib/useTheme";
+import { useEffect, useState } from "react";
+import Loader from "@/components/pagina/Loader";
+import Portfolio from "@/components/pagina/Portfolio";
 
 export default function Home() {
-  const [entered, setEntered] = useState(false);
-  const [theme, setTheme] = useTheme();
+  const [loading, setLoading] = useState(true);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("pg-lock", loading);
+    return () => document.documentElement.classList.remove("pg-lock");
+  }, [loading]);
 
   return (
-    <main className="relative h-dvh w-screen overflow-hidden font-body">
-      {entered ? <Village night={theme === "night"} onThemeChange={setTheme} /> : <LoadingScreen onEnter={() => setEntered(true)} />}
-    </main>
+    <>
+      <Portfolio ready={ready} />
+      {loading && <Loader onLeave={() => setReady(true)} onDone={() => setLoading(false)} />}
+    </>
   );
 }
